@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <privapp-permissions package="org.graphenized.launcher">
+        <permission name="android.permission.DEVICE_POWER" />
+        <permission name="android.permission.BIND_APPWIDGET" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+    </privapp-permissions>
+</permissions>

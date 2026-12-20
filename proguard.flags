@@ -1,0 +1,12 @@
+# Keep launcher entry point declared in AndroidManifest.xml
+-keep public class org.graphenized.launcher.LauncherActivity {
+    public *;
+}
+
+# Keep custom View subclasses instantiated via XML inflation
+-keep public class org.graphenized.launcher.** extends android.view.View {
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+    public <init>(android.content.Context, android.util.AttributeSet, int, int);
+}

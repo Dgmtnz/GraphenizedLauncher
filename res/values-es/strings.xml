@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Copyright (C) 2026 GraphenizedLineage
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+<resources>
+    <string name="app_name">Graphenized Launcher</string>
+
+    <!-- Home -->
+    <string name="tap_to_assign">+ Asignar</string>
+    <string name="favorite_dialog_change">Cambiar aplicación</string>
+    <string name="favorite_dialog_rename">Renombrar</string>
+    <string name="favorite_dialog_clear">Vaciar espacio</string>
+    <string name="rename_hint">Nombre personalizado (vacío para restablecer)</string>
+    <string name="date_battery_format">%1$s · %2$d%%</string>
+
+    <!-- Productivity -->
+    <string name="section_agenda">AGENDA</string>
+    <string name="enable_calendar_access">Activar acceso al calendario para ver próximos eventos</string>
+    <string name="no_upcoming_events">No hay próximos eventos</string>
+    <string name="untitled_event">Evento sin título</string>
+    <string name="agenda_today">Hoy</string>
+    <string name="agenda_tomorrow">Mañana</string>
+    <string name="agenda_all_day">Todo el día</string>
+
+    <string name="section_notes">NOTAS RÁPIDAS</string>
+    <string name="note_input_hint">Escribe una nota…</string>
+    <string name="no_notes">Sin notas todavía</string>
+    <string name="note_edit_title">Editar nota</string>
+    <string name="action_save">Guardar</string>
+    <string name="action_cancel">Cancelar</string>
+    <string name="action_delete">Eliminar</string>
+    <string name="action_pin">Fijar</string>
+    <string name="action_unpin">Desfijar</string>
+
+    <string name="section_widgets">WIDGETS</string>
+    <string name="no_widgets">Toca + para añadir un widget</string>
+    <string name="widget_picker_title">Añadir widget</string>
+    <string name="widget_no_providers">No hay widgets disponibles</string>
+    <string name="widget_resize_compact">Compacto</string>
+    <string name="widget_resize_medium">Mediano</string>
+    <string name="widget_resize_tall">Alto</string>
+    <string name="widget_remove">Quitar widget</string>
+    <string name="widget_add_failed">No se pudo añadir el widget</string>
+
+    <string name="cd_add_event">Nuevo evento de calendario</string>
+    <string name="cd_add_note">Nueva nota</string>
+    <string name="cd_add_widget">Añadir widget</string>
+    <string name="cd_widget_options">Opciones del widget</string>
+
+    <!-- Drawer -->
+    <string name="search_apps_hint">Buscar aplicaciones…</string>
+    <string name="pick_favorite_hint">Elige app para el espacio %1$d…</string>
+    <string name="pick_swipe_left_hint">Elige app para deslizar a la izquierda…</string>
+    <string name="hidden_apps_title">Apps ocultas (toca para mostrar)</string>
+    <string name="no_hidden_apps">No hay aplicaciones ocultas</string>
+    <string name="no_matching_apps">Sin coincidencias</string>
+    <string name="profile_work">Trabajo</string>
+    <string name="profile_private">Privado</string>
+    <string name="app_menu_pin">Fijar en Inicio</string>
+    <string name="app_menu_rename">Renombrar</string>
+    <string name="app_menu_hide">Ocultar</string>
+    <string name="app_menu_info">Información de la app</string>
+    <string name="app_menu_uninstall">Desinstalar</string>
+    <string name="pin_choose_slot_title">Elegir espacio en Inicio</string>
+    <string name="pin_slot_empty">Espacio %1$d (vacío)</string>
+    <string name="pin_slot_occupied">Espacio %1$d (%2$s)</string>
+    <string name="pin_no_slots">Aumenta las apps favoritas en Ajustes primero</string>
+    <string name="pin_added">Fijada en Inicio</string>
+    <string name="cd_clear_search">Borrar búsqueda</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Ajustes</string>
+    <string name="cd_back">Atrás</string>
+    <string name="setting_favorites">Apps favoritas</string>
+    <string name="setting_alignment">Alineación</string>
+    <string name="align_start">Izquierda</string>
+    <string name="align_center">Centro</string>
+    <string name="align_end">Derecha</string>
+    <string name="setting_text_size">Tamaño de texto</string>
+    <string name="size_small">Pequeño</string>
+    <string name="size_medium">Mediano</string>
+    <string name="size_large">Grande</string>
+    <string name="setting_theme">Tema</string>
+    <string name="theme_amoled">Negro AMOLED</string>
+    <string name="theme_dark">Oscuro</string>
+    <string name="theme_light">Claro</string>
+    <string name="settings_status_bar">Barra de estado</string>
+    <string name="status_bar_visible">Visible</string>
+    <string name="status_bar_hidden_home">Oculta en inicio</string>
+    <string name="setting_auto_keyboard">Mostrar teclado automáticamente</string>
+    <string name="setting_auto_launch">Abrir coincidencia única</string>
+    <string name="setting_swipe_left">Gesto deslizar izquierda</string>
+    <string name="swipe_camera">Cámara</string>
+    <string name="swipe_app">Aplicación…</string>
+    <string name="swipe_app_selected">App (%1$s)</string>
+    <string name="swipe_red_moon">Red Moon</string>
+    <string name="swipe_cpu_underclock">Underclock CPU (-20%)</string>
+    <string name="swipe_quick_settings">Ajustes rápidos</string>
+    <string name="swipe_none">Desactivado</string>
+    <string name="setting_hidden_apps">Apps ocultas</string>
+    <string name="setting_wallpaper">Fondo de pantalla</string>
+    <string name="value_on">Activado</string>
+    <string name="value_off">Desactivado</string>
+
+    <!-- Gesture feedback -->
+    <string name="toast_red_moon_on">Red Moon activado</string>
+    <string name="toast_red_moon_off">Red Moon desactivado</string>
+    <string name="toast_underclock_on">Underclock CPU (-20%) activado</string>
+    <string name="toast_underclock_off">Underclock CPU desactivado</string>
+</resources>
