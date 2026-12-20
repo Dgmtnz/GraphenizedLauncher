@@ -49,16 +49,19 @@ class HomeView(
     private val prefs: LauncherPrefs,
     private val onPickFavorite: (slotIndex: Int) -> Unit,
     private val onOpenSettings: () -> Unit,
+    private val onDoubleTapSleep: () -> Unit,
 ) : LinearLayout(context) {
 
     private val headerContainer: LinearLayout
     private val clockView: TextClock
     private val dateBatteryView: TextView
+    private val favoritesRegion: LinearLayout
     private val favoritesContainer: LinearLayout
 
     private val padHorizontal = dp(context, 28)
     private val baseTopPad = dp(context, 36)
     private val baseBottomPad = dp(context, 40)
+    private val topAlignedFavoritesPad = dp(context, 28)
 
     private var insetTop = 0
     private var insetBottom = 0
@@ -72,7 +75,7 @@ class HomeView(
             override fun onDown(e: MotionEvent): Boolean = true
 
             override fun onDoubleTap(e: MotionEvent): Boolean {
-                SystemActions.goToSleep(context)
+                onDoubleTapSleep()
                 return true
             }
 
@@ -132,10 +135,14 @@ class HomeView(
         headerContainer.addView(dateBatteryView)
         addView(headerContainer)
 
-        val spacer = View(context).apply {
-            layoutParams = LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f)
+        favoritesRegion = LinearLayout(context).apply {
+            orientation = VERTICAL
+            layoutParams = LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                0,
+                1f,
+            )
         }
-        addView(spacer)
 
         favoritesContainer = LinearLayout(context).apply {
             orientation = VERTICAL
@@ -144,7 +151,8 @@ class HomeView(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
             )
         }
-        addView(favoritesContainer)
+        favoritesRegion.addView(favoritesContainer)
+        addView(favoritesRegion)
 
         refreshDateAndBattery()
         refreshLayout()
@@ -185,7 +193,20 @@ class HomeView(
             LauncherPrefs.ALIGN_END -> Gravity.END
             else -> Gravity.START
         }
+        val verticalAlignment = prefs.homeVerticalAlignment
+        val verticalGravity = when (verticalAlignment) {
+            LauncherPrefs.VALIGN_TOP -> Gravity.TOP
+            LauncherPrefs.VALIGN_CENTER -> Gravity.CENTER_VERTICAL
+            else -> Gravity.BOTTOM
+        }
         headerContainer.gravity = horizontalGravity
+        favoritesRegion.gravity = verticalGravity
+        favoritesRegion.setPadding(
+            0,
+            if (verticalAlignment == LauncherPrefs.VALIGN_TOP) topAlignedFavoritesPad else 0,
+            0,
+            0,
+        )
         favoritesContainer.gravity = horizontalGravity
 
         val count = prefs.favoriteCount

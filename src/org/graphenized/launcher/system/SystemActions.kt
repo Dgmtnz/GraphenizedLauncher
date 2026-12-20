@@ -16,7 +16,6 @@
 
 package org.graphenized.launcher.system
 
-import android.app.StatusBarManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.ContentUris
@@ -25,9 +24,7 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.graphics.Rect
 import android.net.Uri
-import android.os.PowerManager
 import android.os.Process
-import android.os.SystemClock
 import android.os.UserManager
 import android.provider.AlarmClock
 import android.provider.CalendarContract
@@ -36,70 +33,20 @@ import android.provider.Settings
 import org.graphenized.launcher.data.AppEntry
 
 object SystemActions {
-    const val SETTING_RED_MOON = "red_moon_activated"
-    const val SETTING_CPU_UNDERCLOCK = "cpu_underclock_enabled"
+    fun goToSleep(context: Context): Boolean = PlatformBridge.goToSleep(context)
 
-    fun goToSleep(context: Context): Boolean {
-        val pm = context.getSystemService(PowerManager::class.java) ?: return false
-        return try {
-            pm.goToSleep(SystemClock.uptimeMillis())
-            true
-        } catch (_: SecurityException) {
-            false
-        }
-    }
+    fun expandNotifications(context: Context): Boolean = PlatformBridge.expandNotifications(context)
 
-    fun expandNotifications(context: Context): Boolean {
-        val sbm = context.getSystemService(StatusBarManager::class.java) ?: return false
-        return try {
-            sbm.expandNotificationsPanel()
-            true
-        } catch (_: SecurityException) {
-            false
-        }
-    }
+    fun expandQuickSettings(context: Context): Boolean = PlatformBridge.expandQuickSettings(context)
 
-    fun expandQuickSettings(context: Context): Boolean {
-        val sbm = context.getSystemService(StatusBarManager::class.java) ?: return false
-        return try {
-            sbm.expandSettingsPanel()
-            true
-        } catch (_: SecurityException) {
-            false
-        }
-    }
+    fun isRedMoonEnabled(context: Context): Boolean = PlatformBridge.isRedMoonEnabled(context)
 
-    fun isRedMoonEnabled(context: Context): Boolean =
-        Settings.Secure.getInt(context.contentResolver, SETTING_RED_MOON, 0) != 0
-
-    fun toggleRedMoon(context: Context): Boolean {
-        val current = isRedMoonEnabled(context)
-        val next = !current
-        return try {
-            Settings.Secure.putInt(context.contentResolver, SETTING_RED_MOON, if (next) 1 else 0)
-            next
-        } catch (_: SecurityException) {
-            current
-        }
-    }
+    fun toggleRedMoon(context: Context): Boolean = PlatformBridge.toggleRedMoon(context)
 
     fun isCpuUnderclockEnabled(context: Context): Boolean =
-        Settings.Global.getInt(context.contentResolver, SETTING_CPU_UNDERCLOCK, 0) != 0
+        PlatformBridge.isCpuUnderclockEnabled(context)
 
-    fun toggleCpuUnderclock(context: Context): Boolean {
-        val current = isCpuUnderclockEnabled(context)
-        val next = !current
-        return try {
-            Settings.Global.putInt(
-                context.contentResolver,
-                SETTING_CPU_UNDERCLOCK,
-                if (next) 1 else 0,
-            )
-            next
-        } catch (_: SecurityException) {
-            current
-        }
-    }
+    fun toggleCpuUnderclock(context: Context): Boolean = PlatformBridge.toggleCpuUnderclock(context)
 
     fun launchApp(context: Context, entry: AppEntry, sourceBounds: Rect? = null): Boolean {
         val la = context.getSystemService(LauncherApps::class.java) ?: return false

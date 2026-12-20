@@ -33,6 +33,7 @@ import org.graphenized.launcher.data.AppEntry
 import org.graphenized.launcher.data.AppRepository
 import org.graphenized.launcher.data.LauncherPrefs
 import org.graphenized.launcher.data.SwipeAction
+import org.graphenized.launcher.system.PlatformBridge
 
 class SettingsSheetView(
     context: Context,
@@ -40,6 +41,7 @@ class SettingsSheetView(
     private val onPrefsChanged: () -> Unit,
     private val onPickSwipeLeftApp: () -> Unit,
     private val onOpenHiddenApps: () -> Unit,
+    private val onOpenAccessibilitySettings: () -> Unit,
 ) : LinearLayout(context) {
 
     var onClosed: (() -> Unit)? = null
@@ -57,12 +59,14 @@ class SettingsSheetView(
 
     private val rowFavorites: SettingRow
     private val rowAlignment: SettingRow
+    private val rowVerticalAlignment: SettingRow
     private val rowTextSize: SettingRow
     private val rowTheme: SettingRow
     private val rowStatusBar: SettingRow
     private val rowAutoKeyboard: SettingRow
     private val rowAutoLaunch: SettingRow
     private val rowSwipeLeft: SettingRow
+    private val rowAccessibility: SettingRow?
     private val rowHiddenApps: SettingRow
     private val rowWallpaper: SettingRow
 
@@ -137,6 +141,9 @@ class SettingsSheetView(
 
         rowFavorites = addSettingRow(R.string.setting_favorites) { showFavoritesDialog() }
         rowAlignment = addSettingRow(R.string.setting_alignment) { showAlignmentDialog() }
+        rowVerticalAlignment = addSettingRow(R.string.settings_vertical_alignment) {
+            showVerticalAlignmentDialog()
+        }
         rowTextSize = addSettingRow(R.string.setting_text_size) { showTextSizeDialog() }
         rowTheme = addSettingRow(R.string.setting_theme) { showThemeDialog() }
         rowStatusBar = addSettingRow(R.string.settings_status_bar) {
@@ -156,6 +163,11 @@ class SettingsSheetView(
             onPrefsChanged()
         }
         rowSwipeLeft = addSettingRow(R.string.setting_swipe_left) { showSwipeLeftDialog() }
+        rowAccessibility = if (!PlatformBridge.IS_ROM_BUILD) {
+            addSettingRow(R.string.setting_accessibility) { onOpenAccessibilitySettings() }
+        } else {
+            null
+        }
         addSectionDivider()
         rowHiddenApps = addSettingRow(R.string.setting_hidden_apps) { onOpenHiddenApps() }
         rowWallpaper = addSettingRow(R.string.setting_wallpaper) { openWallpaperPicker() }
@@ -214,6 +226,14 @@ class SettingsSheetView(
             },
         )
 
+        rowVerticalAlignment.valueView.text = context.getString(
+            when (prefs.homeVerticalAlignment) {
+                LauncherPrefs.VALIGN_TOP -> R.string.valign_top
+                LauncherPrefs.VALIGN_CENTER -> R.string.valign_center
+                else -> R.string.valign_bottom
+            },
+        )
+
         rowTextSize.valueView.text = context.getString(
             when (prefs.textSizeScale) {
                 LauncherPrefs.TEXT_SIZE_SMALL -> R.string.size_small
@@ -242,6 +262,9 @@ class SettingsSheetView(
         )
 
         rowSwipeLeft.valueView.text = formatSwipeLeftValue()
+        rowAccessibility?.valueView?.text = context.getString(
+            if (PlatformBridge.isAccessibilityEnabled(context)) R.string.value_on else R.string.value_off,
+        )
         rowHiddenApps.valueView.text = snapshot.hiddenApps.size.toString()
         rowWallpaper.valueView.text = ""
     }
@@ -260,8 +283,16 @@ class SettingsSheetView(
                 context.getString(R.string.swipe_app_selected, label)
             }
         }
-        SwipeAction.RED_MOON -> context.getString(R.string.swipe_red_moon)
-        SwipeAction.CPU_UNDERCLOCK -> context.getString(R.string.swipe_cpu_underclock)
+        SwipeAction.RED_MOON -> if (PlatformBridge.IS_ROM_BUILD) {
+            context.getString(R.string.swipe_red_moon)
+        } else {
+            context.getString(R.string.swipe_none)
+        }
+        SwipeAction.CPU_UNDERCLOCK -> if (PlatformBridge.IS_ROM_BUILD) {
+            context.getString(R.string.swipe_cpu_underclock)
+        } else {
+            context.getString(R.string.swipe_none)
+        }
         SwipeAction.QUICK_SETTINGS -> context.getString(R.string.swipe_quick_settings)
         SwipeAction.NONE -> context.getString(R.string.swipe_none)
     }
@@ -348,6 +379,23 @@ class SettingsSheetView(
             .show()
     }
 
+    private fun showVerticalAlignmentDialog() {
+        val options = arrayOf(
+            context.getString(R.string.valign_top),
+            context.getString(R.string.valign_center),
+            context.getString(R.string.valign_bottom),
+        )
+        AlertDialog.Builder(context, palette.dialogThemeRes)
+            .setTitle(R.string.settings_vertical_alignment)
+            .setSingleChoiceItems(options, prefs.homeVerticalAlignment) { dialog, which ->
+                prefs.homeVerticalAlignment = which
+                refreshValues()
+                onPrefsChanged()
+                dialog.dismiss()
+            }
+            .show()
+    }
+
     private fun showTextSizeDialog() {
         val options = arrayOf(
             context.getString(R.string.size_small),
@@ -383,22 +431,26 @@ class SettingsSheetView(
     }
 
     private fun showSwipeLeftDialog() {
-        val actions = arrayOf(
-            SwipeAction.CAMERA,
-            SwipeAction.APP,
-            SwipeAction.RED_MOON,
-            SwipeAction.CPU_UNDERCLOCK,
-            SwipeAction.QUICK_SETTINGS,
-            SwipeAction.NONE,
-        )
-        val labels = arrayOf(
-            context.getString(R.string.swipe_camera),
-            context.getString(R.string.swipe_app),
-            context.getString(R.string.swipe_red_moon),
-            context.getString(R.string.swipe_cpu_underclock),
-            context.getString(R.string.swipe_quick_settings),
-            context.getString(R.string.swipe_none),
-        )
+        val actions = ArrayList<SwipeAction>(6).apply {
+            add(SwipeAction.CAMERA)
+            add(SwipeAction.APP)
+            if (PlatformBridge.IS_ROM_BUILD) {
+                add(SwipeAction.RED_MOON)
+                add(SwipeAction.CPU_UNDERCLOCK)
+            }
+            add(SwipeAction.QUICK_SETTINGS)
+            add(SwipeAction.NONE)
+        }
+        val labels = Array(actions.size) { index ->
+            when (actions[index]) {
+                SwipeAction.CAMERA -> context.getString(R.string.swipe_camera)
+                SwipeAction.APP -> context.getString(R.string.swipe_app)
+                SwipeAction.RED_MOON -> context.getString(R.string.swipe_red_moon)
+                SwipeAction.CPU_UNDERCLOCK -> context.getString(R.string.swipe_cpu_underclock)
+                SwipeAction.QUICK_SETTINGS -> context.getString(R.string.swipe_quick_settings)
+                SwipeAction.NONE -> context.getString(R.string.swipe_none)
+            }
+        }
         val currentIdx = actions.indexOf(prefs.swipeLeftAction).coerceAtLeast(0)
         AlertDialog.Builder(context, palette.dialogThemeRes)
             .setTitle(R.string.setting_swipe_left)

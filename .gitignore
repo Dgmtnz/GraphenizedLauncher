@@ -1,8 +1,13 @@
 build/
 out/
 *.apk
+*.aab
 *.jar
+!gradle/wrapper/gradle-wrapper.jar
 *.class
+*.jks
+*.keystore
 .idea/
 .gradle/
 local.properties
+signing.properties

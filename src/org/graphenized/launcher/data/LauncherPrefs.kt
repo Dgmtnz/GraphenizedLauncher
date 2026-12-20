@@ -103,6 +103,15 @@ class LauncherPrefs private constructor(context: Context) {
             prefs.edit().putInt(KEY_HOME_ALIGNMENT, value.coerceIn(ALIGN_START, ALIGN_END)).apply()
         }
 
+    var homeVerticalAlignment: Int
+        get() = prefs.getInt(KEY_HOME_VERTICAL_ALIGNMENT, VALIGN_BOTTOM)
+            .coerceIn(VALIGN_TOP, VALIGN_BOTTOM)
+        set(value) {
+            prefs.edit()
+                .putInt(KEY_HOME_VERTICAL_ALIGNMENT, value.coerceIn(VALIGN_TOP, VALIGN_BOTTOM))
+                .apply()
+        }
+
     var textSizeScale: Int
         get() = prefs.getInt(KEY_TEXT_SIZE_SCALE, TEXT_SIZE_MEDIUM)
             .coerceIn(TEXT_SIZE_SMALL, TEXT_SIZE_LARGE)
@@ -262,6 +271,10 @@ class LauncherPrefs private constructor(context: Context) {
         const val ALIGN_CENTER = 1
         const val ALIGN_END = 2
 
+        const val VALIGN_TOP = 0
+        const val VALIGN_CENTER = 1
+        const val VALIGN_BOTTOM = 2
+
         const val TEXT_SIZE_SMALL = 0
         const val TEXT_SIZE_MEDIUM = 1
         const val TEXT_SIZE_LARGE = 2
@@ -279,6 +292,7 @@ class LauncherPrefs private constructor(context: Context) {
 
         private const val KEY_FAVORITE_COUNT = "favorite_count"
         private const val KEY_HOME_ALIGNMENT = "home_alignment"
+        private const val KEY_HOME_VERTICAL_ALIGNMENT = "home_vertical_alignment"
         private const val KEY_TEXT_SIZE_SCALE = "text_size_scale"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_SHOW_STATUS_BAR = "show_status_bar"

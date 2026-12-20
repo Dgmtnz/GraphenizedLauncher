@@ -16,7 +16,10 @@
 
 android_app {
     name: "GraphenizedLauncher",
-    srcs: ["src/**/*.kt"],
+    srcs: [
+        "src/**/*.kt",
+        "src-aosp/**/*.kt",
+    ],
     resource_dirs: ["res"],
     manifest: "AndroidManifest.xml",
     certificate: "platform",

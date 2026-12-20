@@ -21,6 +21,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.LauncherApps
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
@@ -145,12 +146,16 @@ class AppRepository(
             addAction(Intent.ACTION_MANAGED_PROFILE_UNLOCKED)
             addAction(Intent.ACTION_MANAGED_PROFILE_AVAILABLE)
             addAction(Intent.ACTION_MANAGED_PROFILE_UNAVAILABLE)
-            addAction(Intent.ACTION_PROFILE_ADDED)
-            addAction(Intent.ACTION_PROFILE_REMOVED)
-            addAction(Intent.ACTION_PROFILE_AVAILABLE)
-            addAction(Intent.ACTION_PROFILE_UNAVAILABLE)
             addAction(Intent.ACTION_PROFILE_ACCESSIBLE)
             addAction(Intent.ACTION_PROFILE_INACCESSIBLE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                addAction(Intent.ACTION_PROFILE_ADDED)
+                addAction(Intent.ACTION_PROFILE_REMOVED)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                addAction(Intent.ACTION_PROFILE_AVAILABLE)
+                addAction(Intent.ACTION_PROFILE_UNAVAILABLE)
+            }
         }
         try {
             appContext.registerReceiver(profileReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
@@ -226,16 +231,30 @@ class AppRepository(
             listOf(Process.myUserHandle())
         }
 
+        val myUser = Process.myUserHandle()
+        val selfPackage = appContext.packageName
         val allApps = ArrayList<AppEntry>(128)
         for (user in profiles) {
-            val userInfo = try {
-                la.getLauncherUserInfo(user)
-            } catch (_: SecurityException) {
-                null
+            val isWorkProfile: Boolean
+            val isPrivateProfile: Boolean
+            val userSerial: Long
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                val userInfo = try {
+                    la.getLauncherUserInfo(user)
+                } catch (_: SecurityException) {
+                    null
+                }
+                val userType = userInfo?.userType
+                isWorkProfile = userType == UserManager.USER_TYPE_PROFILE_MANAGED
+                isPrivateProfile = userType == UserManager.USER_TYPE_PROFILE_PRIVATE
+                userSerial = userInfo?.userSerialNumber?.toLong()
+                    ?: um.getSerialNumberForUser(user)
+            } else {
+                isWorkProfile = user != myUser
+                isPrivateProfile = false
+                userSerial = um.getSerialNumberForUser(user)
             }
-            val userType = userInfo?.userType
-            val isWorkProfile = userType == UserManager.USER_TYPE_PROFILE_MANAGED
-            val isPrivateProfile = userType == UserManager.USER_TYPE_PROFILE_PRIVATE
 
             if (isPrivateProfile) {
                 val quiet = try {
@@ -253,8 +272,6 @@ class AppRepository(
                 }
             }
 
-            val userSerial = userInfo?.userSerialNumber?.toLong()
-                ?: um.getSerialNumberForUser(user)
             if (userSerial < 0L) continue
 
             val activities = try {
@@ -266,6 +283,7 @@ class AppRepository(
             for (info in activities) {
                 val component = info.componentName
                 val pkg = component.packageName
+                if (pkg == selfPackage) continue
                 val cls = component.className
                 val key = AppEntry.makeKey(pkg, cls, userSerial)
 

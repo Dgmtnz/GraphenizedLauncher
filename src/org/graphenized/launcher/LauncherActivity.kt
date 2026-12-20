@@ -49,6 +49,7 @@ import org.graphenized.launcher.data.CalendarRepository
 import org.graphenized.launcher.data.LauncherPrefs
 import org.graphenized.launcher.data.NotesRepository
 import org.graphenized.launcher.data.SwipeAction
+import org.graphenized.launcher.system.PlatformBridge
 import org.graphenized.launcher.system.SystemActions
 import org.graphenized.launcher.ui.DrawerView
 import org.graphenized.launcher.ui.HomeView
@@ -74,6 +75,7 @@ class LauncherActivity : Activity() {
 
     private var currentPalette: ThemePalette = ThemePalette.AMOLED_BLACK
     private var receiverRegistered = false
+    private var accessibilityDisclosureDismissed = false
     private var pendingWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private var pendingWidgetInfo: AppWidgetProviderInfo? = null
 
@@ -151,6 +153,9 @@ class LauncherActivity : Activity() {
     override fun onResume() {
         super.onResume()
         homeView.refreshDate()
+        if (settingsView.isOpen) {
+            settingsView.refreshValues()
+        }
         updateStatusBarVisibility()
     }
 
@@ -299,6 +304,9 @@ class LauncherActivity : Activity() {
                 settingsView.open()
                 updateStatusBarVisibility()
             },
+            onDoubleTapSleep = {
+                performAccessibilityAction { SystemActions.goToSleep(this) }
+            },
         )
 
         pagerView = HorizontalPagerView(this).apply {
@@ -313,10 +321,10 @@ class LauncherActivity : Activity() {
                 updateStatusBarVisibility()
             }
             onSwipeDownFromHome = {
-                SystemActions.expandNotifications(this@LauncherActivity)
+                performAccessibilityAction { SystemActions.expandNotifications(this@LauncherActivity) }
             }
             onTwoFingerSwipeDown = {
-                SystemActions.expandQuickSettings(this@LauncherActivity)
+                performAccessibilityAction { SystemActions.expandQuickSettings(this@LauncherActivity) }
             }
             onSwipeLeftFromHome = ::executeSwipeLeftAction
             onPageChanged = { page ->
@@ -341,6 +349,7 @@ class LauncherActivity : Activity() {
                 drawerView.open(DrawerView.Mode.HiddenApps)
                 updateStatusBarVisibility()
             },
+            onOpenAccessibilitySettings = ::handleAccessibilitySettingsClick,
         ).apply {
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -466,21 +475,64 @@ class LauncherActivity : Activity() {
             }
 
             SwipeAction.RED_MOON -> {
+                if (!PlatformBridge.IS_ROM_BUILD) return
                 val enabled = SystemActions.toggleRedMoon(this)
                 val msg = if (enabled) R.string.toast_red_moon_on else R.string.toast_red_moon_off
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             }
 
             SwipeAction.CPU_UNDERCLOCK -> {
+                if (!PlatformBridge.IS_ROM_BUILD) return
                 val enabled = SystemActions.toggleCpuUnderclock(this)
                 val msg = if (enabled) R.string.toast_underclock_on else R.string.toast_underclock_off
                 Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             }
 
-            SwipeAction.QUICK_SETTINGS -> SystemActions.expandQuickSettings(this)
+            SwipeAction.QUICK_SETTINGS -> {
+                performAccessibilityAction { SystemActions.expandQuickSettings(this) }
+            }
 
             SwipeAction.NONE -> Unit
         }
+    }
+
+    private fun handleAccessibilitySettingsClick() {
+        if (PlatformBridge.isAccessibilityEnabled(this)) {
+            PlatformBridge.openAccessibilitySettings(this)
+        } else {
+            showAccessibilityDisclosureDialog(fromGesture = false)
+        }
+    }
+
+    private fun performAccessibilityAction(action: () -> Boolean) {
+        if (action()) return
+        if (
+            !PlatformBridge.IS_ROM_BUILD &&
+            !PlatformBridge.isAccessibilityEnabled(this) &&
+            !accessibilityDisclosureDismissed
+        ) {
+            showAccessibilityDisclosureDialog(fromGesture = true)
+        }
+    }
+
+    private fun showAccessibilityDisclosureDialog(fromGesture: Boolean) {
+        AlertDialog.Builder(this, currentPalette.dialogThemeRes)
+            .setTitle(R.string.accessibility_disclosure_title)
+            .setMessage(R.string.accessibility_disclosure_body)
+            .setPositiveButton(R.string.accessibility_disclosure_enable) { _, _ ->
+                PlatformBridge.openAccessibilitySettings(this)
+            }
+            .setNegativeButton(R.string.accessibility_disclosure_later) { _, _ ->
+                if (fromGesture) {
+                    accessibilityDisclosureDismissed = true
+                }
+            }
+            .setOnCancelListener {
+                if (fromGesture) {
+                    accessibilityDisclosureDismissed = true
+                }
+            }
+            .show()
     }
 
     private fun setImeVisible(target: View?, visible: Boolean) {

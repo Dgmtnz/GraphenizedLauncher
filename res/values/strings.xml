@@ -88,6 +88,10 @@
     <string name="align_start">Left</string>
     <string name="align_center">Center</string>
     <string name="align_end">Right</string>
+    <string name="settings_vertical_alignment">Vertical alignment</string>
+    <string name="valign_top">Top</string>
+    <string name="valign_center">Center</string>
+    <string name="valign_bottom">Bottom</string>
     <string name="setting_text_size">Text size</string>
     <string name="size_small">Small</string>
     <string name="size_medium">Medium</string>
@@ -111,6 +115,11 @@
     <string name="swipe_none">Off</string>
     <string name="setting_hidden_apps">Hidden apps</string>
     <string name="setting_wallpaper">Wallpaper</string>
+    <string name="setting_accessibility">Gestures &amp; screen lock</string>
+    <string name="accessibility_disclosure_title">Accessibility permission</string>
+    <string name="accessibility_disclosure_body">GraphenizedLauncher uses Android\'s Accessibility Service API solely to perform global actions requested by your gestures: locking the screen on double-tap and expanding the notification or Quick Settings panel on swipe down. It never reads screen content, keystrokes, or personal data, and has no internet permission.</string>
+    <string name="accessibility_disclosure_enable">Enable in Settings</string>
+    <string name="accessibility_disclosure_later">Not now</string>
     <string name="value_on">On</string>
     <string name="value_off">Off</string>
 
